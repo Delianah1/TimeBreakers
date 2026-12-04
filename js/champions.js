@@ -55,6 +55,8 @@ window.PA = window.PA || {};
       { id: 'galion', name: 'Galion sur roues', genre: 'colosse', w: 104, h: 120, speed: 30, cap: { type: 'bordee', every: 10, first: 4 }, desc: 'Une bordée de canons sur toute ta ligne toutes les 10 secondes.' },
       { id: 'machine-volante', name: 'Machine volante', genre: 'perturbateur', w: 80, h: 50, vol: 92, survol: true, cap: { type: 'bombes', every: 2.2, first: 1 }, desc: 'Elle survole tes troupes, file vers ta base et largue des bombes.' },
       { id: 'capitaine', name: 'Capitaine des mousquetaires', genre: 'meneur', w: 34, h: 88, kind: 'ranged', range: 180, projectile: { look: 'bullet', speed: 900 }, cap: { type: 'salve', every: 7, first: 3 }, desc: 'Il commande des salves : tous ses tireurs font feu ensemble, plus fort.' },
+      // 4e champion (30 nov.) : premier ajout avec le skill nouveau-contenu ; capacité du bond de l'Ours des cavernes.
+      { id: 'corsaire', name: 'Capitaine corsaire', genre: 'perturbateur', w: 36, h: 90, speed: 50, cap: { type: 'bond', cri: 'À L’ABORDAGE !' }, desc: 'À l’abordage ! Il saute par-dessus ta mêlée et retombe, sabre au clair, sur tes tireurs.' },
     ],
     vapeur: [
       { id: 'locomotive', name: 'Locomotive cuirassée', genre: 'colosse', w: 108, h: 84, speed: 28, cap: { type: 'pousse' }, desc: 'Rien ne l’arrête : elle pousse tes unités et écrase celles coincées contre ta base.' },
@@ -178,8 +180,11 @@ window.PA = window.PA || {};
       }
       if (u.alt > u.def.vol) u.alt = Math.max(u.def.vol, u.alt - 40 * dt);
       cs.t -= dt; if (cs.t > 0) return;
-      const f = b.pu.find(p => vivant(p) && p.h <= 62 && !p.invoque);
-      if (!f || Math.abs(f.x - u.x) > 80) return;
+      // la proie la plus proche (pas la plus avancée : la mêlée passe sous lui et file vers la base ennemie,
+      // il ne trouvait alors plus jamais personne à portée — au boss rush, base invincible, combat sans fin)
+      let f = null;
+      for (const p of b.pu) if (vivant(p) && p.h <= 62 && !p.invoque && Math.abs(p.x - u.x) <= 80 && (!f || Math.abs(p.x - u.x) < Math.abs(f.x - u.x))) f = p;
+      if (!f) return;
       cs.t = u.def.cap.every; cs.proie = f; f.porte = true; u.pilote = true; cs.dest = Math.min(EF - 150, u.x + 250);
       titre(b, u, 'ENLEVÉ !', '#fff');
     },
@@ -222,7 +227,7 @@ window.PA = window.PA || {};
       const cible = ps.slice(1).find(p => p.kind === 'ranged') || (ps.length > 2 ? ps[ps.length - 1] : null);
       if (!cible) return;
       cs.fait = true; cs.saut = { x0: u.x, x1: Math.max(PF + u.w / 2 + 4, cible.x + 4), k: 0 }; u.pilote = true;
-      titre(b, u, 'BOND !', '#ffd76a');
+      titre(b, u, u.def.cap.cri || 'BOND !', '#ffd76a');
     },
     tortue(b, u, dt, cs) {
       cs.t -= dt;
@@ -814,6 +819,24 @@ window.PA = window.PA || {};
           else aim(c, a, (cc, k) => K.longGun(cc, k, 22, '#7a5230', '#55524c'), { sleeve: team, y: 3.5 });
         },
       }, R);
+    } };
+
+    // Capitaine corsaire : tricorne noir à plume rouge, barbe noire, bandeau sur l'œil, sabre d'abordage.
+    // En plein saut, il penche en avant, sabre levé.
+    ART.corsaire = { h: 58, draw(ctx, u, team, dark, atk, R) {
+      const saut = u.alt > 0;
+      ctx.save(); if (saut) ctx.rotate(0.15);
+      figure(ctx, u, team, dark, saut ? 0.5 : atk, {
+        body: '#f0e6d0', skirt: team, skirtLen: 6, belt: '#c0392b', legs: '#3a3036', boots: '#2a1e18', sleeve: '#f0e6d0', back: K.cape(dark), crown: true, crownUp: 14,
+        over(c, a) { line(c, [-5, -30 + a.ty, 6, -21 + a.ty], '#6a4426', 1.8); disc(c, 1, -25.5 + a.ty, 1.2, GOLD, 0.6); },
+        head(c, a) {
+          blob(c, '#1e1a1c', () => { c.moveTo(a.hx - 1, a.hy + 2); c.quadraticCurveTo(a.hx + 3, a.hy + 11, a.hx + 7, a.hy + 3); c.lineTo(a.hx + 5.4, a.hy + 1.6); c.lineTo(a.hx + 1, a.hy + 2.6); }, 0.9);
+          line(c, [a.hx - 4.6, a.hy - 3.6, a.hx + 6.4, a.hy - 0.4], '#1e1a1c', 0.9); disc(c, a.hx + 3.4, a.hy - 1.2, 1.8, '#1e1a1c', 0.6);
+          K.plumeHat(c, a, '#1e1a1c', '#c0392b');
+        },
+        arm(c, a) { swing(c, a, cc => K.saber(cc, 24), { sleeve: '#f0e6d0', glove: '#6a4426', rest: [0.5, 6, 5], hit: [1.9, 10.5, 4] }); },
+      }, R);
+      ctx.restore();
     } };
 
     // ---- Vapeur

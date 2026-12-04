@@ -15,7 +15,7 @@ window.PA = window.PA || {};
 
 (function () {
   const C = PA.CONFIG, PF = C.world.baseWidth, GAINS = [0, 15, 50, 150, 400];
-  // La galerie se compte sur les 33 champions « normaux » (l'âge caché n'en fait pas partie).
+  // La galerie se compte sur les champions « normaux » (34 depuis le Capitaine corsaire ; les âges cachés n'en font pas partie).
   const GALERIE = PA.Champions.DEFS.flat().map(d => d.id);
 
   // ---------------------------------------------------------------- la liste
@@ -105,10 +105,10 @@ window.PA = window.PA || {};
     { id: 'trop-petit', t: 'Champions', n: 2, nom: 'Trop petit pour moi', desc: 'Bats le Monstre-camion sans qu’il écrase une seule unité.' },
     { id: 'atterrissage', t: 'Champions', n: 3, nom: 'Atterrissage forcé', desc: 'Abats le Quetzalcoatlus géant pendant qu’il emporte une de tes unités.' },
     // Boss rush
-    { id: 'premier-rush', t: 'Boss rush', n: 1, nom: 'Premier rush', desc: 'Vaincs les trois champions d’un âge au boss rush.' },
+    { id: 'premier-rush', t: 'Boss rush', n: 1, nom: 'Premier rush', desc: 'Vaincs tous les champions d’un âge au boss rush.' },
     { id: 'mi-parcours', t: 'Boss rush', n: 2, nom: 'Mi-parcours', desc: 'Vaincs 16 champions d’affilée au boss rush.' },
-    { id: 'rush-complet', t: 'Boss rush', n: 3, nom: 'Rush complet', desc: 'Vaincs les 33 champions d’un même rush.' },
-    { id: 'rush-dore', t: 'Boss rush', n: 4, nom: 'Rush doré', desc: 'Finis un rush avec une médaille d’or sur chacun des 33 champions.' },
+    { id: 'rush-complet', t: 'Boss rush', n: 3, nom: 'Rush complet', desc: `Vaincs les ${GALERIE.length} champions d’un même rush.` },
+    { id: 'rush-dore', t: 'Boss rush', n: 4, nom: 'Rush doré', desc: `Finis un rush avec une médaille d’or sur chacun des ${GALERIE.length} champions.` },
     { id: 'contre-montre', t: 'Boss rush', n: 3, nom: 'Contre la montre', desc: 'Finis un rush complet en moins de 30 minutes.' },
     { id: 'base-fer', t: 'Boss rush', n: 3, nom: 'Base de fer', desc: 'Finis un rush complet sans que ta base descende sous 25 %.' },
     { id: 'abonne', t: 'Boss rush', n: 1, nom: 'Abonné', desc: 'Lance 10 boss rushs.', cle: 'rushs', but: 10 },
